@@ -19,6 +19,12 @@ Built as a portfolio project demonstrating scientific software development, math
 | `simulation/simulator.py` | Simulation runner with trimmed initial state, configurable waypoints and progress callback |
 | `visualization/plotter.py` | Dark-theme matplotlib telemetry dashboard (3-D trajectory + 6 telemetry panels) and ground-track plot with altitude colour-mapping |
 | `gui/app.py` | Tkinter GUI with embedded Matplotlib, threaded simulation, live progress bar and flight summary |
+| `networking/udp_sender.py` | UDP broadcaster — streams JSON flight-state packets to any listener (Unity, custom dashboards) |
+| `stream_to_unity.py` | Real-time streaming loop with configurable timescale; drives the Unity visualiser |
+| `unity_scripts/UavReceiver.cs` | Unity C# UDP receiver with NED→Unity coordinate conversion; updates UAV `Transform` |
+| `unity_scripts/FlightHUD.cs` | On-screen telemetry overlay (altitude, speed, heading, roll, pitch, throttle) |
+| `unity_scripts/CameraFollow.cs` | Smooth third-person camera with right-click mouse orbit |
+| `unity_scripts/AltitudeTrail.cs` | Altitude-coloured trail renderer matching the Python plotter colour scheme |
 
 ---
 
@@ -112,6 +118,8 @@ pip install -r requirements.txt
 
 Requirements: `numpy`, `scipy`, `matplotlib` — all standard scientific Python libraries.
 
+For Unity visualisation see **[UNITY_SETUP.md](UNITY_SETUP.md)**.
+
 ---
 
 ## Usage
@@ -131,6 +139,31 @@ python main.py --headless
 ```
 
 Runs a Square Pattern scenario and saves plots to `output/`.
+
+### Unity Real-Time Visualisation
+
+Stream live flight data to a Unity scene:
+
+```bash
+# Terminal 1 — start Unity scene in Play mode first
+
+# Terminal 2
+python stream_to_unity.py --scenario square --timescale 2.0
+```
+
+Options:
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--host` | `127.0.0.1` | UDP target IP (use LAN IP for another machine) |
+| `--port` | `5005` | Must match Unity `UavReceiver.listenPort` |
+| `--scenario` | `square` | `straight` / `square` / `triangle` / `orbit` / `figure8` |
+| `--timescale` | `1.0` | Playback speed multiplier |
+| `--duration` | `300` | Total simulation time (s) |
+
+See [UNITY_SETUP.md](UNITY_SETUP.md) for the full Unity scene setup guide.
+
+---
 
 ### Scripting
 
@@ -195,7 +228,16 @@ uav-flight-sim/
 │   └── plotter.py       # Matplotlib telemetry dashboard
 ├── gui/
 │   └── app.py           # Tkinter GUI
+├── networking/
+│   └── udp_sender.py    # UDP JSON broadcaster
+├── unity_scripts/
+│   ├── UavReceiver.cs   # UDP receiver + NED→Unity coord conversion
+│   ├── FlightHUD.cs     # On-screen telemetry overlay
+│   ├── CameraFollow.cs  # Smooth third-person camera
+│   └── AltitudeTrail.cs # Altitude-coloured trail
 ├── main.py              # Entry point (GUI or headless)
+├── stream_to_unity.py   # Real-time Unity streaming
+├── UNITY_SETUP.md       # Step-by-step Unity scene setup
 └── requirements.txt
 ```
 
