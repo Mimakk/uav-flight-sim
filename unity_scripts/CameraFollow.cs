@@ -1,4 +1,7 @@
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 /// <summary>
 /// Smooth third-person camera that follows the UAV.
@@ -28,11 +31,25 @@ public class CameraFollow : MonoBehaviour
         if (target == null) return;
 
         // Optional: let the user orbit around the UAV with right-mouse-button
-        if (enableMouseOrbit && Input.GetMouseButton(1))
+        if (enableMouseOrbit)
         {
-            _orbitYaw   += Input.GetAxis("Mouse X") * mouseSensitivity;
-            _orbitPitch -= Input.GetAxis("Mouse Y") * mouseSensitivity;
-            _orbitPitch  = Mathf.Clamp(_orbitPitch, -60f, 60f);
+#if ENABLE_INPUT_SYSTEM
+            var mouse = Mouse.current;
+            if (mouse != null && mouse.rightButton.isPressed)
+            {
+                Vector2 delta = mouse.delta.ReadValue() * 0.05f;
+                _orbitYaw   += delta.x * mouseSensitivity;
+                _orbitPitch -= delta.y * mouseSensitivity;
+                _orbitPitch  = Mathf.Clamp(_orbitPitch, -60f, 60f);
+            }
+#else
+            if (Input.GetMouseButton(1))
+            {
+                _orbitYaw   += Input.GetAxis("Mouse X") * mouseSensitivity;
+                _orbitPitch -= Input.GetAxis("Mouse Y") * mouseSensitivity;
+                _orbitPitch  = Mathf.Clamp(_orbitPitch, -60f, 60f);
+            }
+#endif
         }
 
         // Build desired camera position
